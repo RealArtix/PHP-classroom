@@ -97,12 +97,6 @@ function generateSchoolRoster(array $data): array
     return $roster;
 }
 
-/*
-|--------------------------------------------------------------------------
-| Fejlesztés alatt minden oldalbetöltéskor újragenerál
-|--------------------------------------------------------------------------
-*/
-
 $_SESSION['school_roster'] = generateSchoolRoster(DATA);
 
 $schoolRoster = $_SESSION['school_roster'];
