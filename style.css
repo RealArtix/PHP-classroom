@@ -79,3 +79,24 @@ th {
     font-weight: 600;
     font-size: 13px;
 }
+.average {
+    font-weight: bold;
+    color: #0071e3;
+}
+
+table {
+    font-size: 14px;
+}
+
+th {
+    white-space: nowrap;
+}
+
+td {
+    text-align: center;
+}
+
+td:nth-child(2),
+td:nth-child(3) {
+    text-align: left;
+}
