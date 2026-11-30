@@ -1,57 +1,46 @@
-const studentList = document.getElementById("studentList");
-const classSelect = document.getElementById("classSelect");
-const allStudentsBtn = document.getElementById("allStudentsBtn");
+    // AJAX lekérdező függvény (Fetch API)
+    function fetchRoster(classFilter) {
+        const container = document.getElementById('roster-container');
+        container.style.opacity = '0.5';
 
-function loadStudents(className = "") {
-
-    fetch("students.php?class=" + className)
-        .then(response => response.json())
-        .then(data => {
-
-            let html = `
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Vezetéknév</th>
-                            <th>Keresztnév</th>
-                            <th>Nem</th>
-                            <th>Osztály</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
-
-            data.forEach(student => {
-
-                html += `
-                    <tr>
-                        <td>${student.lastname}</td>
-                        <td>${student.firstname}</td>
-                        <td>${student.gender}</td>
-                        <td>${student.class}</td>
-                    </tr>
-                `;
+        fetch(`?ajax=1&class=${encodeURIComponent(classFilter)}`)
+            .then(response => {
+                if (!response.ok) throw new Error('Hálózati hiba történt');
+                return response.text();
+            })
+            .then(html => {
+                container.innerHTML = html;
+                container.style.opacity = '1';
+            })
+            .catch(error => {
+                container.innerHTML = '<p style="color:red;">Hiba a névsor betöltésekor.</p>';
+                console.error(error);
             });
+    }
 
-            html += `
-                    </tbody>
-                </table>
-            `;
+    // Menüpont 1: Teljes iskolanévsor
+    function showAllStudents() {
+        document.getElementById('btn-all').classList.add('active');
+        document.getElementById('btn-class').classList.remove('active');
+        document.getElementById('list-title').innerText = 'Teljes iskolanévsor';
+        fetchRoster('all');
+    }
 
-            studentList.innerHTML = html;
-        });
-}
+    // Menüpont 2: Kiválasztott osztály
+    function showSelectedClass() {
+        document.getElementById('btn-class').classList.add('active');
+        document.getElementById('btn-all').classList.remove('active');
+        const selectedClass = document.getElementById('class-select').value;
+        document.getElementById('list-title').innerText = `${selectedClass} osztály névsora`;
+        fetchRoster(selectedClass);
+    }
 
-classSelect.addEventListener("change", function () {
-    loadStudents(this.value);
-});
+    // Ha a lenyíló listában váltunk osztályt, automatikusan átváltunk az osztály nézetre és frissítünk
+    function onClassChange() {
+        showSelectedClass();
+    }
 
-allStudentsBtn.addEventListener("click", function (e) {
-
-    e.preventDefault();
-
-    classSelect.value = "";
-    loadStudents();
-});
-
-loadStudents();
+    // Oldal betöltésekor alapértelmezetten betöltjük a teljes névsort
+    document.addEventListener('DOMContentLoaded', () => {
+        showAllStudents();
+    });
